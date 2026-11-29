@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory.local/contracts/milestone.schema.json",
+  "type": "object",
+  "properties": {
+    "task": {
+      "$ref": "task.schema.json"
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "task.schema.json"
+          },
+          {
+            "$ref": "asset-request.schema.json"
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true
+    }
+  },
+  "required": ["task", "tasks"],
+  "additionalProperties": false
+}

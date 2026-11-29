@@ -13,6 +13,7 @@ import verification
 from evaluate_gate import evaluate, required_checks, review_errors
 from scope import changed_paths
 
+MILESTONE = STATE / "milestone.json"
 FAILURES = EVIDENCE / "failures.json"
 
 
@@ -163,6 +164,66 @@ def read_only_checks(state):
                                    "checks": {"scope": {"status": "pass", "evidence": scope}}})
 
 
+def activate(task_id):
+    manifest = read(MILESTONE)
+    master = manifest["state"]
+    remaining(master)
+    if digest(canonical(manifest["payload"])) != master["contract_sha256"]:
+        raise Blocked("Milestone contract changed after validation")
+    position = len(manifest["accepted"])
+    if position >= len(manifest["order"]) or manifest["order"][position] != task_id:
+        raise Blocked("Milestone graph differs from the approved task ordering")
+    item = next(item for item in manifest["payload"]["tasks"] if task_of(item)["id"] == task_id)
+    task = task_of(item)
+    if set(task["dependencies"]) - set(manifest["accepted"]):
+        raise Blocked(f"{task_id} has unfinished prerequisites")
+    if EVIDENCE.exists():
+        shutil.rmtree(EVIDENCE)
+    base = manifest.get("accepted_tree", master["baseline"])
+    if changed_paths(base):
+        raise Blocked("Workspace diverged from the previously accepted milestone snapshot")
+    begin(item, task, master["project"], baseline=base, deadline=master["deadline"],
+          allowed=manifest["accepted_paths"])
+    inventory(load())
+
+
+def collect(task_id):
+    manifest = read(MILESTONE)
+    state = load()
+    result = validate("evaluation", read(EVIDENCE / "evaluation.json"))
+    if result["status"] != "accepted" or result["task_id"] != task_id or state["task"]["id"] != task_id:
+        raise Blocked(f"Required task did not produce accepted evidence: {task_id}")
+    paths = set(changed_paths(state["baseline"]))
+    if paths.intersection(manifest["accepted_paths"]):
+        raise Blocked("A milestone task overwrote earlier accepted changes")
+    shutil.copytree(EVIDENCE, STATE / "tasks" / task_id)
+    manifest["accepted"].append(task_id)
+    manifest["accepted_paths"].extend(sorted(paths))
+    from scope import snapshot_index
+    with snapshot_index(state["baseline"]) as index:
+        manifest["accepted_tree"] = index("write-tree").decode().strip()
+    write(MILESTONE, manifest)
+
+
+def integrated():
+    manifest = read(MILESTONE)
+    state = manifest["state"]
+    if manifest["accepted"] != manifest["order"]:
+        raise Blocked("Milestone is missing accepted task artifacts. Prepare it with the native graph compiler.")
+    remaining(state)
+    if changed_paths(manifest["accepted_tree"]):
+        raise Blocked("Integrated workspace differs from the accepted task snapshots")
+    if EVIDENCE.exists():
+        shutil.rmtree(EVIDENCE)
+    state["integrated_paths"] = sorted(set(manifest["accepted_paths"]))
+    write(META, state)
+    write(EVIDENCE / "contract.json", manifest["payload"])
+    write(EVIDENCE / "milestone-tasks.json", [
+        read(STATE / "tasks" / task_id / "evaluation.json") for task_id in manifest["accepted"]
+    ])
+    run_checks(state)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage")
@@ -170,6 +231,15 @@ def main():
     args = parser.parse_args()
     if args.stage == "init":
         initialize(args.argument)
+        return
+    if args.stage == "activate":
+        activate(args.argument)
+        return
+    if args.stage == "collect":
+        collect(args.argument)
+        return
+    if args.stage == "integrated":
+        integrated()
         return
     if args.stage == "reject" and not META.exists():
         raise Rejected("Contract validation failed before the run could begin")
