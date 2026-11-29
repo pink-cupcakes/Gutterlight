@@ -1,0 +1,24 @@
+{
+  "inspect": { "assessment_review": ["assessment"] },
+  "feature": {
+    "architecture_review": ["naming", "placement", "cohesion", "necessity"],
+    "behavior_review": ["behavior"]
+  },
+  "bugfix": {
+    "architecture_review": ["naming", "placement", "cohesion", "necessity"],
+    "behavior_review": ["behavior"]
+  },
+  "refactor": {
+    "architecture_review": [
+      "naming",
+      "placement",
+      "cohesion",
+      "necessity",
+      "architecture_improvement"
+    ],
+    "behavior_review": ["behavior"]
+  },
+  "asset": { "visual_review": ["visual", "art_direction", "usability"] },
+  "milestone": { "milestone_review": ["integration"] },
+  "product": { "product_review": ["product_scope"] }
+}
