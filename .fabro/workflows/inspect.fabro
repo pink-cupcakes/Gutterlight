@@ -1,0 +1,20 @@
+digraph Inspect {
+    start [shape=Mdiamond]
+    inventory [
+        shape=parallelogram,
+        script="git ls-files README.md docs scripts tests dist/index.html dist/game.js dist/renderer.js dist/world-model.js && sed -n '1,5p' README.md",
+        timeout="20s",
+        goal_gate=true
+    ]
+    summarize [
+        shape=tab,
+        prompt="Summarize this repository using the inventory output. Identify the documented purpose, likely entry points, and available checks. Cite file paths. Distinguish what the inventory establishes from what would require reading source or running the game.",
+        fidelity="compact",
+        project_memory=false,
+        timeout="90s",
+        goal_gate=true
+    ]
+    exit [shape=Msquare]
+
+    start -> inventory -> summarize -> exit
+}
