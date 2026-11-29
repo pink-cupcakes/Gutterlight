@@ -1,0 +1,38 @@
+digraph inspect {
+    graph [goal="Assess the current product and architecture with evidence.", default_max_retries=0, max_node_visits=5]
+    start [shape=Mdiamond]
+    exit [shape=Msquare]
+
+    init [label="Validate immutable task contract", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py init inspect", timeout="60s", max_visits=2]
+    inventory [label="Inventory repository", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py inventory", timeout="240s", max_visits=2]
+    gather_context [label="Gather design context", prompt="@../prompts/investigation/context.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    validate_context [label="Validate design evidence", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py context", timeout="240s", max_visits=2]
+    investigate [label="Investigate current implementation", prompt="@../prompts/investigation/inspect.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    assessment [label="Bind assessment to a digest", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py assessment", timeout="240s", max_visits=2]
+    assessment_review [label="Independently critique assessment", prompt="@../prompts/evaluation/acceptance.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    read_only [label="Verify read-only Git state", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py read-only-checks", timeout="240s", max_visits=2]
+    accepted [goal_gate=true, label="Validate assessment and acceptance policy", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py accepted", timeout="240s", max_visits=2]
+    rejected [goal_gate=true, label="Record explicit failure", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py reject", timeout="30s", max_visits=2]
+    finish [shape=diamond, label="Finish"]
+
+    start -> init
+    init -> inventory [condition="outcome=succeeded"]
+    inventory -> gather_context [condition="outcome=succeeded"]
+    gather_context -> validate_context [condition="outcome=succeeded"]
+    validate_context -> investigate [condition="outcome=succeeded"]
+    investigate -> assessment [condition="outcome=succeeded"]
+    assessment -> assessment_review [condition="outcome=succeeded"]
+    assessment_review -> read_only [condition="outcome=succeeded"]
+    read_only -> accepted [condition="outcome=succeeded"]
+    accepted -> finish
+    assessment -> rejected
+    assessment_review -> rejected
+    gather_context -> rejected
+    init -> rejected
+    inventory -> rejected
+    investigate -> rejected
+    read_only -> rejected
+    validate_context -> rejected
+    rejected -> finish
+    finish -> exit
+}

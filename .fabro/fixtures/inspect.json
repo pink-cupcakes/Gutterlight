@@ -1,0 +1,17 @@
+{
+  "id": "GL-INSPECT",
+  "workflow": "inspect",
+  "objective": "Assess the working game, architecture boundaries and unverified or incomplete behavior.",
+  "context": [],
+  "dependencies": [],
+  "allowed_paths": [],
+  "required_checks": ["scope"],
+  "acceptance_criteria": [
+    "The assessment identifies concrete repository entry points and cites supporting files.",
+    "The assessment distinguishes implemented behavior from incomplete or unverified behavior."
+  ],
+  "limits": {
+    "max_corrections": 0,
+    "max_runtime_seconds": 900
+  }
+}
