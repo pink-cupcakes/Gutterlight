@@ -8,6 +8,7 @@ from pathlib import Path
 
 from common import FACTORY, ROOT, STATE, Blocked, Rejected, canonical, digest, git, in_paths, ordered_tasks, policy, protected, read, relative, task_of, validate, write
 from run_state import EVIDENCE, META, begin, candidate, correct, initialize, inventory, load, make_patch, remaining, report
+import asset_stage
 import verification
 from evaluate_gate import evaluate, required_checks, review_errors
 from scope import changed_paths
@@ -89,6 +90,8 @@ def run_checks(state):
                 state, "regression", baseline_tests=True, log_name="baseline-on-candidate.log"))
         elif name in verification.STATIC:
             capture(name, lambda: verification.STATIC[name](state))
+        elif name == "assets":
+            capture(name, asset_stage.validate_processed)
         else:
             capture(name, lambda: verification.project_check(state, name))
 
@@ -129,6 +132,8 @@ def finalize(state):
         assess = validate("investigation", read(EVIDENCE / "investigation.json"))
         if recorded.get("assessment_sha256") != digest(canonical(assess)):
             raise Rejected("Assessment changed after critique")
+    if workflow == "asset":
+        asset_stage.validate_processed()
     raw_reviews = {role: read(EVIDENCE / f"{role}.json") for role in policy("acceptance")[workflow]}
     evaluate(state["task"], recorded["artifact"], checks, raw_reviews)
     make_patch(state, list(actual["files"]))
@@ -215,8 +220,22 @@ def main():
                 bind_review_artifact(state, "investigation.json", "investigation")
             case "read-only-checks":
                 read_only_checks(state)
+            case "library":
+                asset_stage.library(state)
+            case "reuse":
+                asset_stage.reuse(state)
+            case "generation-budget":
+                asset_stage.generation_budget(state)
+            case "raw":
+                asset_stage.validate_raw(state)
+            case "observations":
+                asset_stage.validate_observations()
+            case "process":
+                asset_stage.process_asset()
             case "accepted":
                 finalize(state)
+            case "asset-cancelled":
+                raise Blocked("Asset generation or visual assessment was declined")
             case _:
                 raise Rejected(f"Unknown deterministic stage: {args.stage}")
     except (Blocked, Rejected, OSError, ValueError, subprocess.SubprocessError) as error:
