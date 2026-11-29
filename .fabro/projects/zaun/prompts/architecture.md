@@ -1,0 +1,1 @@
+The engine is the authority over state and action adjudication. MUD and graphical clients share guarded actions and actor-scoped observations. Keep inferred intent and presentation outside the mutation boundary. Consult the approved Linear design ledger for scope; cite observed implementation separately.
