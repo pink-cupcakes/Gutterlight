@@ -1,0 +1,62 @@
+digraph asset {
+    graph [goal="Reuse or commission one asset and verify its visual and technical quality.", default_max_retries=0, max_node_visits=5]
+    start [shape=Mdiamond]
+    exit [shape=Msquare]
+
+    init [label="Validate immutable asset request", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py init asset", timeout="60s", max_visits=2]
+    inventory [label="Inventory repository", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py inventory", timeout="240s", max_visits=2]
+    library [label="Inspect project asset library", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py library", timeout="240s", max_visits=2]
+    library_review [label="Evaluate suitable reuse", prompt="@../prompts/investigation/library.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    reuse [label="Resolve and check reuse decision", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py reuse", timeout="240s", max_visits=2]
+    budget [label="Reserve one generation from the approved budget", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py generation-budget", timeout="240s", max_visits=5]
+    generate [shape=hexagon, label="Use the existing imagegen skill and upload one candidate with provenance", question_type="multiple_choice", timeout="10m", max_visits=4]
+    cancelled [label="Record generation declined", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py asset-cancelled", timeout="240s", max_visits=2]
+    raw [label="Validate technical properties and provenance", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py raw", timeout="240s", max_visits=5]
+    observe [shape=hexagon, label="Inspect the candidate and upload independent visual observations", question_type="multiple_choice", timeout="10m", max_visits=5]
+    observations [label="Validate digest-bound visual observations", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py observations", timeout="60s", max_visits=5]
+    visual_review [label="Evaluate visual quality independently", prompt="@../prompts/evaluation/visual.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=5]
+    visual_gate [label="Apply visual review policy", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py review visual_review", timeout="240s", max_visits=5]
+    process [label="Process and validate approved asset", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py process", timeout="240s", max_visits=2]
+    checks [label="Verify manifest and scope", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py checks", timeout="240s", max_visits=2]
+    accepted [goal_gate=true, label="Accept and capture the asset manifest", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py accepted", timeout="240s", max_visits=2]
+    rejected [goal_gate=true, label="Record explicit failure", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py reject", timeout="30s", max_visits=2]
+    finish [shape=diamond, label="Finish"]
+
+    start -> init
+    init -> inventory [condition="outcome=succeeded"]
+    inventory -> library [condition="outcome=succeeded"]
+    library -> library_review [condition="outcome=succeeded"]
+    library_review -> reuse [condition="outcome=succeeded"]
+    reuse -> raw [condition="outcome=succeeded"]
+    reuse -> budget [condition="outcome=failed"]
+    budget -> generate [condition="outcome=succeeded"]
+    generate -> raw [label="Uploaded candidate and provenance"]
+    generate -> cancelled [label="Decline generation"]
+    raw -> observe [condition="outcome=succeeded"]
+    observe -> observations [label="Uploaded visual observations"]
+    observe -> cancelled [label="Decline visual assessment"]
+    observe -> cancelled [condition="outcome=failed"]
+    observations -> visual_review [condition="outcome=succeeded"]
+    observations -> rejected
+    raw -> budget [condition="outcome=failed"]
+    visual_review -> visual_gate [condition="outcome=succeeded"]
+    visual_gate -> process [condition="outcome=succeeded"]
+    visual_gate -> budget [condition="outcome=failed"]
+    process -> checks [condition="outcome=succeeded"]
+    checks -> accepted [condition="outcome=succeeded"]
+    accepted -> finish
+    generate -> cancelled [condition="outcome=failed"]
+    budget -> rejected
+    checks -> rejected
+    init -> rejected
+    inventory -> rejected
+    library -> rejected
+    library_review -> rejected
+    process -> rejected
+    raw -> rejected
+    reuse -> rejected
+    visual_gate -> rejected
+    visual_review -> rejected
+    rejected -> finish
+    finish -> exit
+}
