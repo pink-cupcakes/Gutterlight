@@ -1,0 +1,1 @@
+Apply the request's copy or resize operation to the approved candidate. Keep the source for provenance, preserve the requested alpha, and use nearest-neighbor for a sprite grid. Verify the result against the same technical constraints and record both the reviewed source and processed output digests.

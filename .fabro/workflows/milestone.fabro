@@ -1,0 +1,24 @@
+digraph milestone {
+    graph [goal="Execute a prevalidated milestone graph and independently verify integration.", default_max_retries=0, max_node_visits=5]
+    start [shape=Mdiamond]
+    exit [shape=Msquare]
+
+    init [label="Validate immutable milestone and task dependencies", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py init milestone", timeout="240s", max_visits=2]
+    integrated [label="Collect accepted task artifacts and verify integration", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py integrated", timeout="600s", max_visits=2]
+    milestone_review [label="Independently evaluate milestone", prompt="@../prompts/evaluation/acceptance.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    accepted [goal_gate=true, label="Apply policy and write completion report", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py accepted", timeout="240s", max_visits=2]
+    rejected [goal_gate=true, label="Record explicit failure", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py reject", timeout="30s", max_visits=2]
+    finish [shape=diamond, label="Finish"]
+
+    start -> init
+    // APPROVED_TASK_GRAPH
+    init -> integrated [condition="outcome=succeeded"]
+    integrated -> milestone_review [condition="outcome=succeeded"]
+    milestone_review -> accepted [condition="outcome=succeeded"]
+    accepted -> finish
+    init -> rejected
+    integrated -> rejected
+    milestone_review -> rejected
+    rejected -> finish
+    finish -> exit
+}

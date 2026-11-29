@@ -1,0 +1,20 @@
+{
+  "id": "GL-BUGFIX",
+  "workflow": "bugfix",
+  "objective": "Correct the reported missing protection against serving private repository files.",
+  "context": [],
+  "dependencies": [],
+  "allowed_paths": ["scripts/serve.js"],
+  "required_checks": ["scope", "build", "regression", "behavior"],
+  "acceptance_criteria": [
+    "The previously failing test verifies repository files are inaccessible."
+  ],
+  "limits": {
+    "max_corrections": 2,
+    "max_runtime_seconds": 900
+  },
+  "reproduction": {
+    "suite": "server",
+    "case": "standalone server serves the game and assets but not repository files"
+  }
+}

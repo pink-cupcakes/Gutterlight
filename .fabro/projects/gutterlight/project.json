@@ -1,0 +1,109 @@
+{
+  "id": "gutterlight",
+  "repository_name": "Gutterlight",
+  "runtime_root": "dist",
+  "source_extensions": [".js"],
+  "static_roots": ["dist", "scripts"],
+  "allowed_candidate_paths": [
+    "dist/",
+    "scripts/",
+    "tests/",
+    "docs/",
+    "README.md",
+    "CONTRIBUTING.md",
+    "package.json",
+    "package-lock.json"
+  ],
+  "dependency_manifests": ["package.json", "package-lock.json"],
+  "architecture": {
+    "state_modules": [
+      "dist/world-model.js",
+      "dist/interactions.js",
+      "dist/continuity.js",
+      "dist/mind.js",
+      "dist/city.js"
+    ],
+    "presentation_modules": [
+      "dist/renderer.js",
+      "dist/living-world.js",
+      "dist/audio.js",
+      "dist/ui/",
+      "dist/city-map.js"
+    ],
+    "public_interface_roots": ["dist/", "scripts/"],
+    "dependency_metadata_fields": [
+      "dependencies",
+      "devDependencies",
+      "optionalDependencies",
+      "peerDependencies",
+      "overrides",
+      "scripts",
+      "engines",
+      "type",
+      "main",
+      "exports"
+    ]
+  },
+  "checks": {
+    "build": ["python3", ".fabro/projects/gutterlight/checks/build.py"],
+    "regression": [
+      "node",
+      "--disable-warning=ExperimentalWarning",
+      "--permission",
+      "--allow-fs-read=.",
+      "--allow-net",
+      "--test",
+      "--test-isolation=none",
+      "tests/*.test.js"
+    ],
+    "behavior": [
+      "node",
+      "--disable-warning=ExperimentalWarning",
+      "--permission",
+      "--allow-fs-read=.",
+      "--test",
+      "--test-isolation=none",
+      "tests/city.test.js",
+      "tests/world.test.js",
+      "tests/runtime.test.js",
+      "tests/reasoning.test.js",
+      "tests/continuity.test.js"
+    ],
+    "test_roots": ["tests/"],
+    "reproduction": {
+      "suites": {
+        "world": "tests/world.test.js",
+        "city": "tests/city.test.js",
+        "runtime": "tests/runtime.test.js",
+        "continuity": "tests/continuity.test.js",
+        "dialogs": "tests/dialogs.test.js",
+        "reasoning": "tests/reasoning.test.js",
+        "server": "tests/server.test.js"
+      },
+      "authored": "tests/.factory-reproduction.test.js",
+      "command": [
+        "node",
+        "--permission",
+        "--allow-fs-read=.",
+        "--test",
+        "--test-isolation=none",
+        "--test-force-exit",
+        "--test-reporter=tap",
+        "--test-name-pattern={pattern}",
+        "{suite}"
+      ],
+      "network_suites": ["server"]
+    }
+  },
+  "design": {
+    "vision": "README.md",
+    "architecture": "docs/architecture.md",
+    "linear_queries": ["Gutterlight"]
+  },
+  "assets": {
+    "library": "dist/assets",
+    "skill": "imagegen",
+    "style": "Painted industrial undercity, elevated camera, muted copper and violet, readable navigation and coherent character silhouette."
+  },
+  "marker": "dist/world-model.js"
+}

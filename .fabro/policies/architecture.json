@@ -1,0 +1,5 @@
+{
+  "max_added_branches_per_file": 15,
+  "max_bugfix_added_lines": 100,
+  "max_refactor_added_lines": 20
+}

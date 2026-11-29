@@ -1,0 +1,18 @@
+{
+  "id": "GL-PRODUCT",
+  "workflow": "product",
+  "objective": "Propose one bounded milestone that improves repeatable verification of Gutterlight’s existing browser-local game and documented behavior.",
+  "context": [
+    "Treat the milestone as an incremental improvement to checked-in test or verification documentation. Tie it to the approved product vision and the evidence from existing outcomes."
+  ],
+  "dependencies": [],
+  "allowed_paths": [],
+  "required_checks": ["scope"],
+  "acceptance_criteria": [
+    "The proposal identifies verifiable outcomes tied to approved vision and current evidence."
+  ],
+  "limits": {
+    "max_corrections": 0,
+    "max_runtime_seconds": 900
+  }
+}

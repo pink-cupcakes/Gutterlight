@@ -1,0 +1,43 @@
+_version = 1
+
+[run.pull_request]
+enabled = false
+auto_merge = false
+
+[run.run_branch]
+enabled = true
+push = false
+
+[run.checkpoint]
+exclude_globs = [".factory-run/**", ".fabro/.venv/**", ".fabro/.generated/**", "**/__pycache__/**"]
+
+[run.artifacts]
+include = [".factory-run/evidence/**", ".factory-run/tasks/**"]
+
+[run.agent]
+# The blocking Fabro pre-tool hook below narrows tool and path access by stage.
+permissions = "full"
+fabro_tools = false
+
+[run.integrations.github.permissions]
+
+[[run.hooks]]
+id = "factory-tool-policy"
+event = "pre_tool_use"
+blocking = true
+sandbox = true
+script = "uv run --project .fabro --locked python .fabro/scripts/permissions.py"
+timeout = "15s"
+
+[[run.hooks]]
+id = "factory-deadline"
+event = "stage_start"
+blocking = true
+sandbox = true
+script = "uv run --project .fabro --locked python .fabro/scripts/permissions.py"
+timeout = "15s"
+
+# Fabro 0.254 still supports a separate metadata branch.
+[run.meta_branch]
+enabled = false
+push = false

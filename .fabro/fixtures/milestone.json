@@ -1,0 +1,37 @@
+{
+  "task": {
+    "id": "GL-MILESTONE",
+    "workflow": "milestone",
+    "objective": "Verify a focused integrated improvement to the project workflow.",
+    "context": [],
+    "dependencies": [],
+    "allowed_paths": [],
+    "required_checks": ["scope", "build", "regression", "behavior"],
+    "acceptance_criteria": [
+      "All required task candidates are accepted and the integrated behavior passes."
+    ],
+    "limits": {
+      "max_corrections": 0,
+      "max_runtime_seconds": 900
+    }
+  },
+  "tasks": [
+    {
+      "id": "GL-FEATURE",
+      "workflow": "feature",
+      "objective": "Create docs/factory-smoke.md with a concise checklist for verifying that the game and its artwork load through the existing local HTTP server.",
+      "context": [],
+      "dependencies": [],
+      "allowed_paths": ["docs/factory-smoke.md"],
+      "required_checks": ["scope", "build", "regression", "behavior"],
+      "acceptance_criteria": [
+        "The checklist names npm start, the local browser URL, and a check that the game scene and artwork load.",
+        "The candidate changes only docs/factory-smoke.md."
+      ],
+      "limits": {
+        "max_corrections": 2,
+        "max_runtime_seconds": 900
+      }
+    }
+  ]
+}

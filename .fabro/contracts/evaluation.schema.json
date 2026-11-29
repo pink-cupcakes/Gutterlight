@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory.local/contracts/evaluation.schema.json",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$",
+      "maxLength": 64
+    },
+    "workflow": {
+      "enum": ["inspect", "feature", "bugfix", "refactor", "asset", "milestone", "product"]
+    },
+    "status": {
+      "enum": ["accepted", "rejected", "blocked"]
+    },
+    "artifact": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 5000
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": ["pass", "fail"]
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 5000
+      },
+      "minItems": 0,
+      "maxItems": 40,
+      "uniqueItems": true
+    },
+    "corrections": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 5000
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 5000
+      },
+      "minItems": 0,
+      "maxItems": 40,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "task_id",
+    "workflow",
+    "status",
+    "artifact",
+    "checks",
+    "reasons",
+    "corrections",
+    "baseline",
+    "contract_sha256",
+    "evidence"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,1 @@
+Check elevated camera, muted industrial undercity palette, and gameplay legibility alongside the bundled scenes. For actors, check feet anchors, silhouette, consistent proportions and animation registration. For props or UI, check readability at the intended display size. Treat the supplied request and the closest bundled asset as the comparison points.

@@ -1,0 +1,69 @@
+{
+  "id": "zaun",
+  "repository_name": "Zaun",
+  "runtime_root": "game",
+  "source_extensions": [".js", ".mjs", ".ts", ".tsx"],
+  "static_roots": ["game"],
+  "allowed_candidate_paths": [
+    "game/",
+    "tests/",
+    "docs/",
+    "README.md",
+    "package.json",
+    "package-lock.json"
+  ],
+  "dependency_manifests": ["package.json", "package-lock.json"],
+  "architecture": {
+    "state_modules": ["game/engine/", "game/mechanics/"],
+    "presentation_modules": ["game/interfaces/", "game/renderer/"],
+    "public_interface_roots": ["game/interfaces/"],
+    "dependency_metadata_fields": [
+      "dependencies",
+      "devDependencies",
+      "optionalDependencies",
+      "peerDependencies",
+      "overrides",
+      "scripts",
+      "engines",
+      "type",
+      "main",
+      "exports"
+    ]
+  },
+  "checks": {
+    "build": ["bash", ".fabro/projects/zaun/checks/verify.sh", "build"],
+    "regression": ["bash", ".fabro/projects/zaun/checks/verify.sh", "test"],
+    "behavior": ["bash", ".fabro/projects/zaun/checks/verify.sh", "test:behavior"],
+    "test_roots": ["tests/"],
+    "reproduction": {
+      "suites": {},
+      "authored": "tests/.factory-reproduction.test.js",
+      "command": [
+        "node",
+        "--permission",
+        "--allow-fs-read=.",
+        "--test",
+        "--test-isolation=none",
+        "--test-force-exit",
+        "--test-reporter=tap",
+        "--test-name-pattern={pattern}",
+        "{suite}"
+      ]
+    }
+  },
+  "design": {
+    "vision": "README.md",
+    "architecture": "docs/architecture.md",
+    "linear_queries": [
+      "Zaun \u2014 Design ledger",
+      "Zaun \u2014 Current-state assessment",
+      "Zaun \u2014 Discussion stack"
+    ]
+  },
+  "assets": {
+    "library": "game/assets",
+    "skill": "imagegen",
+    "style": "Dark industrial fantasy, sophisticated retro pixel art, readable gameplay silhouettes."
+  },
+  "marker": "game"
+}

@@ -6,3 +6,8 @@ node_modules/
 *.tar.gz
 .DS_Store
 .openai/
+
+.fabro/.venv/
+.fabro/.generated/
+.factory-run/
+__pycache__/

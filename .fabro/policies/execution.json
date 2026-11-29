@@ -1,0 +1,52 @@
+{
+  "max_corrections": 2,
+  "max_runtime_seconds": 1800,
+  "max_generations": 3,
+  "mandatory_checks": {
+    "inspect": ["scope"],
+    "feature": [
+      "scope",
+      "architecture",
+      "dependencies",
+      "complexity",
+      "artifacts",
+      "build",
+      "regression",
+      "behavior"
+    ],
+    "bugfix": [
+      "scope",
+      "architecture",
+      "dependencies",
+      "complexity",
+      "artifacts",
+      "build",
+      "regression",
+      "behavior",
+      "reproduction"
+    ],
+    "refactor": [
+      "scope",
+      "architecture",
+      "dependencies",
+      "complexity",
+      "artifacts",
+      "build",
+      "regression",
+      "behavior",
+      "baseline_comparison"
+    ],
+    "asset": ["scope", "assets"],
+    "milestone": [
+      "scope",
+      "architecture",
+      "dependencies",
+      "complexity",
+      "artifacts",
+      "build",
+      "regression",
+      "behavior"
+    ],
+    "product": ["scope"]
+  }
+}
