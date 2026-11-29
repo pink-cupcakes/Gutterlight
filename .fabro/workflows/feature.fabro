@@ -1,0 +1,27 @@
+digraph Feature {
+    graph [default_max_retries=0, max_node_visits=2]
+    start [shape=Mdiamond]
+    clean [shape=parallelogram, script="set -e; status=$(git status --porcelain); test -z \"$status\"", timeout="15s"]
+    implement [shape=box, prompt="Implement the run goal as one small change to tracked app source in dist/. Use file tools. If the goal is empty, leave the checkout alone.", fidelity="compact", timeout="120s"]
+    test [shape=parallelogram, script="git diff --check HEAD && npm test", timeout="120s"]
+    repair [shape=box, prompt="Use the preceding test failure and current source to repair the candidate. Preserve the goal and make a targeted edit in dist/ using file tools.", fidelity="compact", timeout="120s"]
+    retest [shape=parallelogram, script="git diff --check HEAD && npm test", timeout="120s"]
+    candidate [shape=parallelogram, script="set -e; paths=$(git diff --name-only HEAD -- dist); test -n \"$paths\"; git diff --binary HEAD -- dist > fabro-candidate.patch", timeout="15s", goal_gate=true]
+    reject [shape=parallelogram, script="echo 'No accepted candidate; inspect the failed stage.' >&2; exit 1", timeout="10s", goal_gate=true]
+    exit [shape=Msquare]
+
+    start -> clean
+    clean -> implement [condition="outcome=succeeded"]
+    clean -> reject
+    implement -> test [condition="outcome=succeeded"]
+    implement -> reject
+    test -> candidate [condition="outcome=succeeded"]
+    test -> repair [condition="outcome=failed"]
+    test -> reject
+    repair -> retest [condition="outcome=succeeded"]
+    repair -> reject
+    retest -> candidate [condition="outcome=succeeded"]
+    retest -> reject
+    candidate -> exit
+    reject -> exit
+}
