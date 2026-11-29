@@ -133,6 +133,11 @@ def finalize(state):
         assess = validate("investigation", read(EVIDENCE / "investigation.json"))
         if recorded.get("assessment_sha256") != digest(canonical(assess)):
             raise Rejected("Assessment changed after critique")
+    if workflow == "product":
+        payload = read(EVIDENCE / "proposal.json")
+        ordered_tasks(payload, state["project"])
+        if recorded.get("proposal_sha256") != digest(canonical(payload)):
+            raise Rejected("Proposal changed after review")
     if workflow == "asset":
         asset_stage.validate_processed()
     raw_reviews = {role: read(EVIDENCE / f"{role}.json") for role in policy("acceptance")[workflow]}
@@ -288,6 +293,11 @@ def main():
                     (EVIDENCE / f"{role}.json").unlink(missing_ok=True)
             case "assessment":
                 bind_review_artifact(state, "investigation.json", "investigation")
+            case "proposal":
+                plan = read(EVIDENCE / "milestone-plan.json")
+                if not {"objective", "rationale", "integration", "candidate_tasks"} <= plan.keys():
+                    raise Rejected("Milestone plan is missing its objective, rationale, integration or tasks")
+                bind_review_artifact(state, "proposal.json", "milestone")
             case "read-only-checks":
                 read_only_checks(state)
             case "library":

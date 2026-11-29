@@ -1,0 +1,50 @@
+digraph product {
+    graph [goal="Produce an independently reviewed milestone proposal for operator approval.", default_max_retries=0, max_node_visits=5]
+    start [shape=Mdiamond]
+    exit [shape=Msquare]
+
+    init [label="Validate immutable task contract", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py init product", timeout="60s", max_visits=2]
+    inventory [label="Inventory repository", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py inventory", timeout="240s", max_visits=2]
+    gather_context [label="Gather design context", prompt="@../prompts/investigation/context.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    validate_context [label="Validate design evidence", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py context", timeout="240s", max_visits=2]
+    investigate [label="Inspect current product", prompt="@../prompts/investigation/inspect.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    validate_investigation [label="Validate current-state evidence", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py investigation", timeout="240s", max_visits=2]
+    assess_product [label="Review outcomes and assess product deficiencies", prompt="@../prompts/design/product.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    design_milestone [label="Propose the next milestone", prompt="@../prompts/design/milestone.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    decompose [label="Decompose milestone into task contracts", prompt="@../prompts/design/decompose.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    proposal [label="Validate the proposal and dependencies", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py proposal", timeout="240s", max_visits=2]
+    product_review [label="Review proposal against approved vision", prompt="@../prompts/evaluation/acceptance.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    read_only [label="Verify planning-only Git state", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py read-only-checks", timeout="240s", max_visits=2]
+    accepted [goal_gate=true, label="Persist reviewed milestone proposal", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py accepted", timeout="240s", max_visits=2]
+    rejected [goal_gate=true, label="Record explicit failure", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py reject", timeout="30s", max_visits=2]
+    finish [shape=diamond, label="Finish"]
+
+    start -> init
+    init -> inventory [condition="outcome=succeeded"]
+    inventory -> gather_context [condition="outcome=succeeded"]
+    gather_context -> validate_context [condition="outcome=succeeded"]
+    validate_context -> investigate [condition="outcome=succeeded"]
+    investigate -> validate_investigation [condition="outcome=succeeded"]
+    validate_investigation -> assess_product [condition="outcome=succeeded"]
+    assess_product -> design_milestone [condition="outcome=succeeded"]
+    design_milestone -> decompose [condition="outcome=succeeded"]
+    decompose -> proposal [condition="outcome=succeeded"]
+    proposal -> product_review [condition="outcome=succeeded"]
+    product_review -> read_only [condition="outcome=succeeded"]
+    read_only -> accepted [condition="outcome=succeeded"]
+    accepted -> finish
+    assess_product -> rejected
+    decompose -> rejected
+    design_milestone -> rejected
+    gather_context -> rejected
+    init -> rejected
+    inventory -> rejected
+    investigate -> rejected
+    product_review -> rejected
+    proposal -> rejected
+    read_only -> rejected
+    validate_context -> rejected
+    validate_investigation -> rejected
+    rejected -> finish
+    finish -> exit
+}
