@@ -1,0 +1,15 @@
+_version = 1
+
+[run.environment]
+id = "local"
+
+[run.run_branch]
+enabled = false
+push = false
+
+[run.meta_branch]
+enabled = false
+push = false
+
+[run.pull_request]
+enabled = false

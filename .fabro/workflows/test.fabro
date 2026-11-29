@@ -1,0 +1,7 @@
+digraph Test {
+    start [shape=Mdiamond]
+    test [shape=parallelogram, script="npm test", timeout="120s", goal_gate=true]
+    exit [shape=Msquare]
+
+    start -> test -> exit
+}
