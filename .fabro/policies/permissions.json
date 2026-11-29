@@ -1,0 +1,43 @@
+{
+  "protected_paths": [
+    ".fabro/",
+    ".factory-run/",
+    ".git/",
+    ".github/",
+    ".gitignore",
+    "agents.md",
+    "node_modules/",
+    ".env"
+  ],
+  "read_tools": ["read_file", "read_many_files", "grep", "glob", "list_dir"],
+  "write_tools": ["write_file", "edit_file"],
+  "design_stages": ["gather_context"],
+  "linear_read_tools": [
+    "mcp__linear__list_issues",
+    "mcp__linear__get_issue",
+    "mcp__linear__list_projects",
+    "mcp__linear__get_project",
+    "mcp__linear__list_documents",
+    "mcp__linear__get_document",
+    "mcp__linear__list_comments",
+    "mcp__linear__search",
+    "mcp__linear__search_issues"
+  ],
+  "candidate_stages": ["implement", "repair"],
+  "evidence": {
+    "gather_context": "context.json",
+    "investigate": "investigation.json",
+    "design": "plan.json",
+    "architecture_review": "architecture_review.json",
+    "behavior_review": "behavior_review.json",
+    "assessment_review": "assessment_review.json",
+    "library_review": "reuse.json",
+    "visual_review": "visual_review.json",
+    "milestone_review": "milestone_review.json",
+    "assess_product": "deficiencies.json",
+    "design_milestone": "milestone-plan.json",
+    "decompose": "proposal.json",
+    "product_review": "product_review.json",
+    "prepare_reproduction": "reproduction.test.js"
+  }
+}
