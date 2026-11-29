@@ -1,0 +1,28 @@
+_version = 1
+
+[run.environment]
+id = "local"
+
+[run.run_branch]
+enabled = false
+push = false
+
+[run.meta_branch]
+enabled = false
+push = false
+
+[run.pull_request]
+enabled = false
+
+[run.agent]
+permissions = "read-write"
+
+[run.artifacts]
+include = ["fabro-candidate.patch"]
+
+[[run.hooks]]
+event = "pre_tool_use"
+blocking = true
+sandbox = true
+script = "python3 .fabro/scripts/permissions.py"
+timeout = "10s"
