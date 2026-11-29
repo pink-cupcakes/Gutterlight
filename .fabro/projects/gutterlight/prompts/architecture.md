@@ -1,0 +1,1 @@
+The controller coordinates the simulation, browser input and persistence. World actions own mutation; presentation consumes snapshots. Preserve save migration, monotonic age and the same committed action boundary for manual and autonomous play. Keep view-specific concerns out of domain modules.
