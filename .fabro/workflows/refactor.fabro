@@ -1,0 +1,71 @@
+digraph refactor {
+    graph [goal="Improve a bounded architecture problem while preserving behavior.", default_max_retries=0, max_node_visits=5]
+    start [shape=Mdiamond]
+    exit [shape=Msquare]
+
+    init [label="Validate immutable task contract", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py init refactor", timeout="60s", max_visits=2]
+    inventory [label="Inventory repository", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py inventory", timeout="240s", max_visits=2]
+    gather_context [label="Gather design context", prompt="@../prompts/investigation/context.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    validate_context [label="Validate design evidence", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py context", timeout="240s", max_visits=2]
+    baseline [label="Record baseline behavior", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py record-baseline", timeout="240s", max_visits=2]
+    investigate [label="Investigate existing behavior and architecture", prompt="@../prompts/investigation/understand.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    validate_investigation [label="Validate investigation evidence", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py investigation", timeout="240s", max_visits=2]
+    design [label="Design a scoped solution", prompt="@../prompts/design/refactor.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    validate_plan [label="Validate the design and concrete scope", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py plan", timeout="240s", max_visits=2]
+    implement [label="Implement the approved plan", prompt="@../prompts/execution/implement.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=2]
+    clear_reviews [label="Clear previous review evidence", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py clear-reviews", timeout="240s", max_visits=4]
+    checks [label="Run all deterministic checks", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py checks", timeout="600s", max_visits=4]
+    architecture_review [label="Review architecture independently", prompt="@../prompts/evaluation/refactor.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=4]
+    architecture_gate [label="Apply architectural review policy", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py review architecture_review", timeout="240s", max_visits=4]
+    behavior_review [label="Verify behavior independently", prompt="@../prompts/evaluation/behavior.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=4]
+    behavior_gate [label="Apply behavioral review policy", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py review behavior_review", timeout="240s", max_visits=4]
+    correction [label="Reserve a bounded correction", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py correction", timeout="240s", max_visits=4]
+    repair [label="Repair the recorded failure", prompt="@../prompts/execution/repair.md", fidelity="truncate", output_retries=0, reasoning_effort="low", timeout="150s", max_visits=3]
+    accepted [goal_gate=true, label="Accept and capture the verified candidate", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py accepted", timeout="240s", max_visits=2]
+    rejected [goal_gate=true, label="Record explicit failure", shape=parallelogram, script="uv run --project .fabro --locked python .fabro/scripts/factory.py reject", timeout="30s", max_visits=2]
+    finish [shape=diamond, label="Finish"]
+
+    start -> init
+    init -> inventory [condition="outcome=succeeded"]
+    inventory -> gather_context [condition="outcome=succeeded"]
+    gather_context -> validate_context [condition="outcome=succeeded"]
+    validate_context -> baseline [condition="outcome=succeeded"]
+    baseline -> investigate [condition="outcome=succeeded"]
+    investigate -> validate_investigation [condition="outcome=succeeded"]
+    validate_investigation -> design [condition="outcome=succeeded"]
+    design -> validate_plan [condition="outcome=succeeded"]
+    validate_plan -> implement [condition="outcome=succeeded"]
+    implement -> clear_reviews [condition="outcome=succeeded"]
+    clear_reviews -> checks [condition="outcome=succeeded"]
+    checks -> architecture_review [condition="outcome=succeeded"]
+    checks -> correction [condition="outcome=failed"]
+    architecture_review -> architecture_gate [condition="outcome=succeeded"]
+    architecture_gate -> behavior_review [condition="outcome=succeeded"]
+    architecture_gate -> correction [condition="outcome=failed"]
+    behavior_review -> behavior_gate [condition="outcome=succeeded"]
+    behavior_gate -> accepted [condition="outcome=succeeded"]
+    behavior_gate -> correction [condition="outcome=failed"]
+    correction -> repair [condition="outcome=succeeded"]
+    repair -> clear_reviews [condition="outcome=succeeded"]
+    accepted -> finish
+    architecture_gate -> rejected
+    architecture_review -> rejected
+    baseline -> rejected
+    behavior_gate -> rejected
+    behavior_review -> rejected
+    checks -> rejected
+    clear_reviews -> rejected
+    correction -> rejected
+    design -> rejected
+    gather_context -> rejected
+    implement -> rejected
+    init -> rejected
+    inventory -> rejected
+    investigate -> rejected
+    repair -> rejected
+    validate_context -> rejected
+    validate_investigation -> rejected
+    validate_plan -> rejected
+    rejected -> finish
+    finish -> exit
+}
