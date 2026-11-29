@@ -204,3 +204,29 @@ attempt. Retrieve a probe with `fabro events RUN_ID` and
 ```sh
 fabro artifact cp 01M8M4R18DMRK1FHS4JC69FYCS:.factory-run/evidence/candidate.patch /tmp/fabro-feature
 ```
+
+## Review scope
+
+Give each PR one reviewable outcome and keep its direct tests with it. Plan
+for roughly 100–200 changed lines and one to three modules. For this factory,
+flag changes above 500 added-plus-deleted lines or five changed files for
+splitting. Changed files are the initial measurable proxy for modules.
+Google's guidelines treat about 100 lines as a reasonable size and recommend
+keeping each intermediate change working. A controlled decomposition study
+found fewer false positives and no statistically significant increase in
+detected defects. The numeric limits are working defaults for this project.
+[Google's small-change guide](https://google.github.io/eng-practices/review/developer/small-cls.html),
+[controlled decomposition study](https://pmc.ncbi.nlm.nih.gov/articles/PMC7924728/).
+
+```sh
+python3 .fabro/scripts/review_scope.py <immediate-pr-base> <head>
+```
+
+This advisory command reports `within_budget`, `split`, or `needs_review`
+with pinned commit IDs, counts, and paths. It uses the merge base of the PR's
+own target. Binary changes require direct review. Renames appear as one
+changed file with both paths. Follow the
+[review-scope prompt](prompts/design/review-scope.md) before editing and
+compare its proposed groupings with the actual diff. Passing the size check
+still requires a reviewer to judge whether the change has one coherent
+outcome.
