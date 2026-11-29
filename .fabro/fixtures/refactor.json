@@ -1,0 +1,17 @@
+{
+  "id": "GL-REFACTOR",
+  "workflow": "refactor",
+  "objective": "Move the immutable HTML-escape lookup out of the per-character replacement callback in dist/ui/html.js so the mapping is allocated once. Preserve both exports and the exact escaping behavior.",
+  "context": ["The existing dialogs test exercises escaping through the notebook view."],
+  "dependencies": [],
+  "allowed_paths": ["dist/ui/html.js"],
+  "required_checks": ["scope", "architecture", "build", "regression", "behavior"],
+  "acceptance_criteria": [
+    "The HTML entity lookup is allocated once rather than for every matched character.",
+    "The html and escape exports and the five character-to-entity mappings are unchanged."
+  ],
+  "limits": {
+    "max_corrections": 2,
+    "max_runtime_seconds": 900
+  }
+}
