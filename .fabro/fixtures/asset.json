@@ -1,0 +1,30 @@
+{
+  "task": {
+    "id": "GL-ASSET",
+    "workflow": "asset",
+    "objective": "Reuse or generate a matching painted character sheet.",
+    "context": [],
+    "dependencies": [],
+    "allowed_paths": ["dist/assets/factory-sprite.png"],
+    "required_checks": ["scope", "assets"],
+    "acceptance_criteria": ["The sheet reads as a character at the intended game scale."],
+    "limits": {
+      "max_corrections": 2,
+      "max_runtime_seconds": 900
+    }
+  },
+  "filename": "dist/assets/factory-sprite.png",
+  "description": "A painted character sheet with clearly registered sprite cells.",
+  "art_direction": "Use the existing painted industrial undercity art direction and compare against the bundled character sheets.",
+  "format": "PNG",
+  "width": 1024,
+  "height": 1024,
+  "transparency": "required",
+  "max_generations": 3,
+  "processing": "copy",
+  "grid": {
+    "columns": 4,
+    "rows": 4,
+    "padding": 2
+  }
+}
